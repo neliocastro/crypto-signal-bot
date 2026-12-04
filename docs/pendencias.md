@@ -12,6 +12,12 @@ Tarefas que atravessam sessões ou máquinas (D-051): objetivo, feito, próximo 
   script só com o `ccxt`.
 
 ## Pendências
+- **Revisão de segurança 2026-12-04** (`docs/historico/revisao_seguranca_2026-12-04.md`, seção 4), pendente de
+  aprovação ou de ação do usuário: (R1) atualizar o `ccxt` para sair do `aiohttp` 3.10.11 vulnerável, em PR próprio
+  com comparação de sinais; (R2/R3/R4) relay com `ts` assinado contra replay, `signal_id` obrigatório, limite de corpo
+  e cabeçalhos, na próxima mudança do `execute.php`; (R5) confirmar que o token antigo do `trigger_scan.sh` (P-18)
+  está revogado; (R8) conferir *secret scanning* e *push protection* no GitHub. Deploy do `gate_cleanup.php` com a
+  trava de CLI: só depois do merge, pelo roteiro do `operacao.md`.
 - **Relay FIX 12 (D-050)**: deployado e ligado em 2026-10-23 (sha256 `809cb3cc…`). Primeiro fechamento com
   `exit_basis: fill_real` conferido: TRX de 2026-10-30 (stop a 0,336, −US$ 0,55). Falta, quando houver um TP1 com
   25 dias, a primeira renovação. O nome do status de

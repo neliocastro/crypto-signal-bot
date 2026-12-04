@@ -41,7 +41,9 @@ pip install ccxt==4.4.50 || true
 Não use `pip install -r requirements.txt` aqui: no Python 3.13 da VM o pacote `ta` não compila e o `pip` aborta
 **sem instalar nada**, e o `|| true` esconde a falha. Verificado na primeira sessão (2026-10-28): com a VM como veio,
 os 11 testes Python, os 3 PHP e o `check_workflows.py` passam. O `ta` não é importado por nenhum arquivo do
-repositório; ele só consta no `requirements.txt` (o GitHub Actions usa Python 3.11 e compila normalmente).
+repositório; ele só constava no `requirements.txt` (o GitHub Actions usa Python 3.11 e compila normalmente) e saiu
+de lá na revisão de segurança de 2026-12-04. A recomendação de não usar `-r requirements.txt` aqui continua: as
+versões fixadas de `pandas` e `numpy` são para o Python 3.11 do Actions, não para o 3.13 da VM.
 
 Na VM aparecem `GH_TOKEN`, `GITHUB_TOKEN`, `AWS_*` e `CLOUDSDK_AUTH_ACCESS_TOKEN`: são marcadores do proxy
 (`GH_TOKEN` e `GITHUB_TOKEN` valem `proxy-injected`; os demais têm o mesmo tamanho de 14 caracteres), não credenciais.

@@ -20,6 +20,11 @@ on:
       - 'scripts/check_workflows.py'
   workflow_dispatch:
 
+# Revisao de seguranca 2026-12-04: o check so le o codigo. Sem este bloco o GITHUB_TOKEN herda o
+# padrao do repositorio, que pode ser escrita. Rollback: apagar o bloco.
+permissions:
+  contents: read
+
 jobs:
   checks:
     if: github.event_name != 'pull_request' || vars.CHECKS_ON_PR != 'false'

@@ -249,6 +249,10 @@ Formato: problema → causa → regra que ficou.
 - **P-22 (10/28)** O `main.yml` faz `git push || echo "push falhou ..."`: um push rejeitado deixa o run verde sem gravar o
   `state/`. Regra: não pôr no `main` regra que exija PR ou status check (bloquearia o bot em silêncio); só
   Restrict deletions + Block force pushes. Resolvido pelo D-052 (2026-10-28): o push do `state/` tenta 3 vezes e falha alto.
+- **P-23 (12/04)** Revisão de segurança: o `state/command_log.jsonl` (público) gravava `chat_id` e @usuário a cada
+  comando, e o `backtest.yml` interpolava campos do formulário no shell. Regra: nada que identifique alguém vai
+  para `state/` (`COMMAND_LOG_ANONIMIZAR`); campo de `workflow_dispatch` entra por `env:`, nunca com `${{ }}` no
+  `run:`. Pendências (ccxt/aiohttp, replay no relay): `docs/pendencias.md`. `historico/revisao_seguranca_2026-12-04.md`
 - **P-21 (10/23)** Os relatórios dos backtests não foram gravados: um único `git add` com um caminho inexistente
   (`docs/backtest_report.md`) faz o Git cancelar o comando inteiro, e o `2>/dev/null || true` escondeu o erro.
   Regra: um `git add` por caminho, conferindo se existe; não silenciar erro de passo que precisa funcionar.
