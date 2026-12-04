@@ -17,6 +17,11 @@
  * Log de auditoria: ~/gate_cleanup_log.jsonl
  */
 
+// Revisao de seguranca 2026-12-04: so roda pelo terminal. Este script CANCELA ordens reais; se um dia
+// for copiado para uma pasta publica, uma chamada pela web e recusada antes de ler o .env (P-19, D-040).
+// Rollback: apagar este bloco.
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit(1); }
+
 $ENV_PATH = '/home/ineocom/cryptosignals/secrets/.env';
 $API_BASE = 'https://api.gateio.ws';
 $PREFIX   = '/api/v4';

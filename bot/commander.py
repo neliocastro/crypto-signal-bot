@@ -14,6 +14,7 @@ Segurança:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -43,6 +44,22 @@ TELEGRAM_TOKEN  = os.getenv("TELEGRAM_TOKEN", "").strip()
 # commander.yml usa ALLOWED_CHAT_ID; o main.yml (scan) expoe o mesmo secret como TELEGRAM_CHAT_ID.
 ALLOWED_CHAT_ID = (os.getenv("ALLOWED_CHAT_ID", "") or os.getenv("TELEGRAM_CHAT_ID", "")).strip()
 API = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}"
+
+# Revisao de seguranca 2026-12-04: o command_log.jsonl e publico (D-041). Flag em bot/config.py.
+try:
+    from .config import COMMAND_LOG_ANONIMIZAR
+except Exception:                                                # noqa: BLE001
+    COMMAND_LOG_ANONIMIZAR = True
+
+
+def _id_curto(chat_id: Any) -> str:
+    """Hash curto e estavel do chat_id: permite ver repeticao sem publicar o id."""
+    return hashlib.sha256(str(chat_id).encode("utf-8")).hexdigest()[:10]
+
+
+def _nome_comando(text: str) -> str:
+    """So a 1a palavra (ex.: '/status'), sem argumentos, limitada a 32 caracteres."""
+    return (text.split(maxsplit=1)[0] if text.strip() else "")[:32]
 
 
 # ===================== I/O helpers =====================
@@ -269,7 +286,7 @@ def handle_command(text: str, cfg: dict) -> tuple[str, bool]:
         cfg["last_scan_utc"] = None
         return "🚀 Próximo cron fará scan imediato (intervalo zerado).", True
 
-    return f"❓ Comando <code>{cmd}</code> desconhecido. /ajuda", False
+    return f"❓ Comando <code>{_esc(cmd)}</code> desconhecido. /ajuda", False
 
 
 # ===================== Main loop =====================
@@ -299,9 +316,13 @@ def main() -> int:
 
         # Whitelist
         if str(chat_id) != str(ALLOWED_CHAT_ID):
-            log.warning("Comando recusado de chat_id=%s (@%s): %r",
-                        chat_id, username, text[:50])
-            _audit({"event":"denied","chat_id":chat_id,"username":username,"text":text[:200]})
+            if COMMAND_LOG_ANONIMIZAR:
+                log.warning("Comando recusado de chat=%s: %r", _id_curto(chat_id), _nome_comando(text))
+                _audit({"event":"denied","chat":_id_curto(chat_id),"cmd":_nome_comando(text)})
+            else:
+                log.warning("Comando recusado de chat_id=%s (@%s): %r",
+                            chat_id, username, text[:50])
+                _audit({"event":"denied","chat_id":chat_id,"username":username,"text":text[:200]})
             _save_offset(new_offset)
             continue
 
@@ -314,8 +335,11 @@ def main() -> int:
             tg_send(chat_id, reply)
         if cfg_changed:
             changed = True
-        _audit({"event":"command","chat_id":chat_id,"username":username,
-                "cmd":text[:200],"changed":cfg_changed})
+        if COMMAND_LOG_ANONIMIZAR:
+            _audit({"event":"command","chat":"autorizado","cmd":text[:200],"changed":cfg_changed})
+        else:
+            _audit({"event":"command","chat_id":chat_id,"username":username,
+                    "cmd":text[:200],"changed":cfg_changed})
         log.info("Comando processado: %s (changed=%s)", text[:80], cfg_changed)
         _save_offset(new_offset)
 

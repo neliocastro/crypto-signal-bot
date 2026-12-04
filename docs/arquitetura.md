@@ -22,7 +22,7 @@ Telegram (sinais, ordens, alertas)                      execution_log.jsonl (UTC
 | Camada | Tecnologia |
 |---|---|
 | Cérebro | Python 3.11 no GitHub Actions (`ubuntu-latest`) |
-| Bibliotecas | `ccxt 4.4.50`, `pandas 2.2.3`, `numpy 1.26.4`, `ta 0.11.0`, `requests 2.32.3` (`requirements.txt`) |
+| Bibliotecas | `ccxt 4.4.50`, `pandas 2.2.3`, `numpy 1.26.4`, `requests 2.33.1` (`requirements.txt`; `ta` removido em 2026-12-04, sem uso) |
 | Braço | PHP (cPanel, IP fixo na whitelist da Gate.io), `server/execute.php` |
 | Exchange | Gate.io API v4 spot; TP/SL como `price_orders` (gatilhos condicionais) |
 | Notificação | Telegram (bot próprio) |

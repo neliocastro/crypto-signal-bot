@@ -331,6 +331,11 @@ SCAN_SUMMARY_ENABLED = False      # resumo a cada scan. Rollback: True
 # cron do GitHub rodava a cada 3-5 h (P-17). Rollback: False (e religar o schedule do
 # commander.yml).
 TELEGRAM_COMMANDS_IN_SCAN = True
+# Revisao de seguranca 2026-12-04: o state/command_log.jsonl e versionado num repositorio
+# PUBLICO (D-041) e gravava o chat_id e o @usuario do dono em cada comando, e o texto livre
+# de quem fosse recusado. Com True, o log grava so "autorizado" ou um hash curto do chat
+# recusado, mais o nome do comando. Rollback: False.
+COMMAND_LOG_ANONIMIZAR = True
 
 # ============ DCA SEMANAL (bot/dca.py, D-049, 2026-10-23) ============
 # Substitui o acumulo por RSI (nao aprovado, D-048) e o cron do PAXG (D-032). Compra

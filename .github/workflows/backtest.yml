@@ -50,28 +50,40 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run backtest
+        env:
+          # Revisao de seguranca 2026-12-04: os campos do formulario chegam por variavel de
+          # ambiente, nao interpolados no script (o texto de um campo vira codigo de shell:
+          # injecao). BT_ARGS fica sem aspas de proposito, para separar os argumentos; o
+          # shell nao executa o conteudo da variavel. So aceita letras, numeros, espaco e . _ = , -
+          # Rollback: voltar a interpolar os dois campos diretamente no script.
+          BT_SCRIPT: ${{ github.event.inputs.script }}
+          BT_ARGS: ${{ github.event.inputs.args }}
         run: |
-          case "${{ github.event.inputs.script }}" in
+          if ! printf '%s' "$BT_ARGS" | grep -Eq '^[A-Za-z0-9 ._=,-]*$'; then
+            echo "::error title=Args invalidos::use so letras, numeros, espaco e . _ = , -"
+            exit 1
+          fi
+          case "$BT_SCRIPT" in
             backtest_super_agressivo)
-              python -m scripts.backtest_super_agressivo ${{ github.event.inputs.args }}
+              python -m scripts.backtest_super_agressivo $BT_ARGS
               ;;
             backtest_meanrev_paxg)
-              python -m scripts.backtest_meanrev_paxg ${{ github.event.inputs.args }}
+              python -m scripts.backtest_meanrev_paxg $BT_ARGS
               ;;
             backtest_breakout_hype)
-              python -m scripts.backtest_breakout_hype ${{ github.event.inputs.args }}
+              python -m scripts.backtest_breakout_hype $BT_ARGS
               ;;
             backtest_risco_maximo)
-              python -m scripts.backtest_risco_maximo ${{ github.event.inputs.args }}
+              python -m scripts.backtest_risco_maximo $BT_ARGS
               ;;
             backtest_acumulo)
-              python -m scripts.backtest_acumulo ${{ github.event.inputs.args }}
+              python -m scripts.backtest_acumulo $BT_ARGS
               ;;
             backtest_range)
-              python -m scripts.backtest_range ${{ github.event.inputs.args }}
+              python -m scripts.backtest_range $BT_ARGS
               ;;
             *)
-              python -m scripts.backtest_macd ${{ github.event.inputs.args }}
+              python -m scripts.backtest_macd $BT_ARGS
               ;;
           esac
 

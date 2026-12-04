@@ -61,6 +61,47 @@ def test_chat_autorizado_aceita_telegram_chat_id():
     assert commander.ALLOWED_CHAT_ID == "4242", commander.ALLOWED_CHAT_ID
 
 
+def _rodar_commander_com(updates):
+    """Roda commander.main() com updates falsos, sem rede, e devolve as linhas do log de auditoria."""
+    tmp = Path(tempfile.mkdtemp())
+    salvo = (commander.LOG_PATH, commander.OFFSET_PATH, commander.TELEGRAM_TOKEN,
+             commander.tg_get_updates, commander.tg_send, commander.rc.load, commander.rc.save)
+    commander.LOG_PATH, commander.OFFSET_PATH = tmp / "command_log.jsonl", tmp / "offset.txt"
+    commander.TELEGRAM_TOKEN = "falso"
+    commander.tg_get_updates = lambda off: updates
+    commander.tg_send = lambda chat_id, text: True
+    commander.rc.load = lambda: {"watchlist": [], "scan_interval_min": 5}
+    commander.rc.save = lambda cfg, updated_by=None: None
+    try:
+        commander.main()
+        return commander.LOG_PATH.read_text(encoding="utf-8")
+    finally:
+        (commander.LOG_PATH, commander.OFFSET_PATH, commander.TELEGRAM_TOKEN,
+         commander.tg_get_updates, commander.tg_send, commander.rc.load, commander.rc.save) = salvo
+
+
+def test_log_de_comandos_nao_publica_chat_nem_usuario():
+    # Revisao de seguranca 2026-12-04: state/command_log.jsonl e publico (D-041).
+    assert commander.COMMAND_LOG_ANONIMIZAR is True
+    ups = [
+        {"update_id": 1, "message": {"chat": {"id": 4242}, "from": {"username": "dono"}, "text": "/ajuda"}},
+        {"update_id": 2, "message": {"chat": {"id": 999777}, "from": {"username": "estranho"},
+                                     "text": "/pausar <b>texto livre de um estranho</b>"}},
+    ]
+    log_txt = _rodar_commander_com(ups)
+    for proibido in ("4242", "999777", "dono", "estranho", "texto livre"):
+        assert proibido not in log_txt, (proibido, log_txt)
+    linhas = [json.loads(l) for l in log_txt.splitlines()]
+    assert [l["event"] for l in linhas] == ["command", "denied"], linhas
+    assert linhas[0]["chat"] == "autorizado" and linhas[0]["cmd"] == "/ajuda", linhas[0]
+    assert linhas[1]["cmd"] == "/pausar" and len(linhas[1]["chat"]) == 10, linhas[1]
+
+
+def test_comando_desconhecido_escapa_html():
+    resp, mudou = commander.handle_command("/<b>x</b>", {"watchlist": []})
+    assert mudou is False and "<b>x" not in resp and "&lt;b&gt;" in resp, resp
+
+
 def test_ajuda_sem_comandos_inertes():
     for c in ("/add", "/remover", "/rm "):
         assert c not in commander.HELP_TEXT, c
