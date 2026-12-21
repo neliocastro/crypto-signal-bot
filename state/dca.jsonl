@@ -30,3 +30,7 @@
 {"semana": "2026W51", "symbol": "BTC/USDT", "notional_usdt": 10.0, "ts": "2026-12-14T13:04:13.556024+00:00", "signal_id": "dca-BTC_USDT-2026W51", "status": "filled", "reason": null, "fill_price": 46774.9, "filled_total": "9.9630537", "order_id": "1182783679977"}
 {"semana": "2026W51", "symbol": "PAXG/USDT", "notional_usdt": 10.0, "ts": "2026-12-14T13:04:13.556024+00:00", "signal_id": "dca-PAXG_USDT-2026W51", "status": "tentativa"}
 {"semana": "2026W51", "symbol": "PAXG/USDT", "notional_usdt": 10.0, "ts": "2026-12-14T13:04:13.556024+00:00", "signal_id": "dca-PAXG_USDT-2026W51", "status": "filled", "reason": null, "fill_price": 3683.1, "filled_total": "7.3662", "order_id": "1182783705454"}
+{"semana": "2026W52", "symbol": "BTC/USDT", "notional_usdt": 10.0, "ts": "2026-12-21T13:04:33.879596+00:00", "signal_id": "dca-BTC_USDT-2026W52", "status": "tentativa"}
+{"semana": "2026W52", "symbol": "BTC/USDT", "notional_usdt": 10.0, "ts": "2026-12-21T13:04:33.879596+00:00", "signal_id": "dca-BTC_USDT-2026W52", "status": "filled", "reason": null, "fill_price": 45165, "filled_total": "9.981465", "order_id": "1186137955449"}
+{"semana": "2026W52", "symbol": "PAXG/USDT", "notional_usdt": 10.0, "ts": "2026-12-21T13:04:33.879596+00:00", "signal_id": "dca-PAXG_USDT-2026W52", "status": "tentativa"}
+{"semana": "2026W52", "symbol": "PAXG/USDT", "notional_usdt": 10.0, "ts": "2026-12-21T13:04:33.879596+00:00", "signal_id": "dca-PAXG_USDT-2026W52", "status": "filled", "reason": null, "fill_price": 3620.69, "filled_total": "7.24138", "order_id": "1186137985569"}
